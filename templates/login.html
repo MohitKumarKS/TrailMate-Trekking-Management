@@ -6,9 +6,11 @@ Login
 
 {% block content %}
 
-<div class="container mt-5" style="max-width:500px;">
+<div class="auth-box">
 
-    <h2 class="mb-4">Login</h2>
+    <h2 class="auth-title">
+        Login
+    </h2>
 
     <form method="POST">
 
@@ -16,17 +18,17 @@ Login
 
         <div class="mb-3">
 
-            {{ form.email.label }}
+            {{ form.email.label(class="form-label") }}
 
-            {{ form.email(class="form-control") }}
+            {{ form.email(class="form-control", placeholder="Enter your email") }}
 
         </div>
 
         <div class="mb-3">
 
-            {{ form.password.label }}
+            {{ form.password.label(class="form-label") }}
 
-            {{ form.password(class="form-control") }}
+            {{ form.password(class="form-control", placeholder="Enter your password") }}
 
         </div>
 
@@ -34,13 +36,17 @@ Login
 
     </form>
 
-    <hr>
+    <div class="text-center mt-4">
 
-    <a href="{{ url_for('auth.register') }}">
+        <p class="mb-1">
+            Don't have an account?
+        </p>
 
-        Create New Account
+        <a href="{{ url_for('auth.register') }}">
+            Create New Account
+        </a>
 
-    </a>
+    </div>
 
 </div>
 
