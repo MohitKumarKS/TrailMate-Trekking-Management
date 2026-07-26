@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}
+View Reviews
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>All Reviews</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+    {% if reviews %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>User</th>
+
+                <th>Email</th>
+
+                <th>Trek</th>
+
+                <th>Location</th>
+
+                <th>Rating</th>
+
+                <th>Comment</th>
+
+                <th>Reviewed On</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for review in reviews %}
+
+        <tr>
+
+            <td>{{ review.id }}</td>
+
+            <td>{{ review.user.full_name }}</td>
+
+            <td>{{ review.user.email }}</td>
+
+            <td>{{ review.trek.name }}</td>
+
+            <td>{{ review.trek.location }}</td>
+
+            <td>{{ review.rating }}/5</td>
+
+            <td>{{ review.comment }}</td>
+
+            <td>{{ review.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        No reviews available.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

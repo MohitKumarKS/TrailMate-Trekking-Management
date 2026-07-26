@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Bookings
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>My Bookings</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('user.dashboard') }}"
+           class="btn btn-secondary">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('user.view_treks') }}"
+           class="btn btn-primary">
+            View Available Treks
+        </a>
+
+    </div>
+
+    {% if bookings %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+                <th>Booking ID</th>
+                <th>Trek Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Booking Date</th>
+                <th>Status</th>
+                <th>Action</th>
+                <th>Review</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for booking in bookings %}
+
+            <tr>
+
+                <td>{{ booking.id }}</td>
+
+                <td>{{ booking.trek.name }}</td>
+
+                <td>{{ booking.trek.location }}</td>
+
+                <td>{{ booking.trek.difficulty }}</td>
+
+                <td>{{ booking.booking_date.strftime("%d-%m-%Y %H:%M") }}</td>
+
+                <td>{{ booking.booking_status }}</td>
+
+                <!-- Cancel Booking -->
+
+                <td>
+
+                    {% if booking.booking_status == "Booked" %}
+
+                    <a href="{{ url_for('user.cancel_booking', booking_id=booking.id) }}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to cancel this booking?')">
+
+                        Cancel
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="badge bg-secondary">
+                        Cancelled
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <!-- Review -->
+
+                <td>
+
+                    {% if booking.booking_status == "Booked" %}
+
+                    <a href="{{ url_for('user.add_review', trek_id=booking.trek.id) }}"
+                       class="btn btn-success btn-sm">
+
+                        Add Review
+
+                    </a>
+
+                    {% else %}
+
+                    <span class="badge bg-secondary">
+                        -
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        You have not booked any treks yet.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

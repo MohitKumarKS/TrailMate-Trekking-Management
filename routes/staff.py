@@ -23,6 +23,6 @@ def dashboard():
 
     return f"""
     <h1>Staff Dashboard</h1>
-    <h3>Welcome {session['name']}</h3>
+    <h3>Welcome {session['full_name']}</h3>
     <a href="{url_for('auth.logout')}">Logout</a>
     """

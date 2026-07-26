@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}
+View Bookings
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>All Bookings</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+    {% if bookings %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>Booking ID</th>
+
+                <th>User</th>
+
+                <th>Email</th>
+
+                <th>Trek</th>
+
+                <th>Location</th>
+
+                <th>Booking Date</th>
+
+                <th>Status</th>
+
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for booking in bookings %}
+
+        <tr>
+
+            <td>{{ booking.id }}</td>
+
+            <td>{{ booking.user.full_name }}</td>
+
+            <td>{{ booking.user.email }}</td>
+
+            <td>{{ booking.trek.name }}</td>
+
+            <td>{{ booking.trek.location }}</td>
+
+            <td>{{ booking.booking_date.strftime("%d-%m-%Y %H:%M") }}</td>
+
+            <td>
+
+                {% if booking.booking_status == "Booked" %}
+
+                    <span class="badge bg-success">
+
+                        Booked
+
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-danger">
+
+                        Cancelled
+
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if booking.booking_status == "Booked" %}
+
+                <a href="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Cancel this booking?')">
+
+                    Cancel
+
+                </a>
+
+                {% else %}
+
+                <button class="btn btn-secondary btn-sm" disabled>
+
+                    Cancelled
+
+                </button>
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        No bookings found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

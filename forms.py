@@ -10,6 +10,10 @@ from wtforms import StringField, IntegerField, TextAreaField
 from wtforms import SelectField, DateField
 from wtforms.validators import DataRequired
 from wtforms import SelectField
+from wtforms import (
+    IntegerField,
+    TextAreaField,NumberRange
+)
 class LoginForm(FlaskForm):
 
     email = StringField(
@@ -143,4 +147,24 @@ class AssignStaffForm(FlaskForm):
 
     submit = SubmitField(
         "Assign Staff"
+    )
+class ReviewForm(FlaskForm):
+
+    rating = IntegerField(
+        "Rating",
+        validators=[
+            DataRequired(),
+            NumberRange(min=1, max=5)
+        ]
+    )
+
+    comment = TextAreaField(
+        "Comment",
+        validators=[
+            DataRequired()
+        ]
+    )
+
+    submit = SubmitField(
+        "Submit Review"
     )

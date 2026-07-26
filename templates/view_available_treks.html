@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}
+Available Treks
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Available Treks</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('user.dashboard') }}"
+           class="btn btn-secondary">
+
+            Dashboard
+
+        </a>
+
+        <a href="{{ url_for('user.my_bookings') }}"
+           class="btn btn-primary">
+
+            My Bookings
+
+        </a>
+
+    </div>
+
+    {% if treks %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Duration</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Available Slots</th>
+                <th>Status</th>
+                <th>Action</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for trek in treks %}
+
+            <tr>
+
+                <td>{{ trek.id }}</td>
+
+                <td>{{ trek.name }}</td>
+
+                <td>{{ trek.location }}</td>
+
+                <td>{{ trek.difficulty }}</td>
+
+                <td>{{ trek.duration }} Days</td>
+
+                <td>{{ trek.start_date }}</td>
+
+                <td>{{ trek.end_date }}</td>
+
+                <td>{{ trek.available_slots }}</td>
+
+                <td>{{ trek.status }}</td>
+
+                <td>
+
+                    <a href="{{ url_for('user.book_trek', trek_id=trek.id) }}"
+                       class="btn btn-success btn-sm">
+
+                        Book
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+
+        No treks are available for booking.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

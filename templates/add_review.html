@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Review
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white">
+
+            <h3>Add Review</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <h4 class="mb-4">
+
+                Trek : {{ trek.name }}
+
+            </h4>
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+
+                    {{ form.rating.label(class="form-label") }}
+
+                    {{ form.rating(class="form-control") }}
+
+                    {% for error in form.rating.errors %}
+
+                        <div class="text-danger">
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="mb-3">
+
+                    {{ form.comment.label(class="form-label") }}
+
+                    {{ form.comment(class="form-control", rows="5") }}
+
+                    {% for error in form.comment.errors %}
+
+                        <div class="text-danger">
+
+                            {{ error }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {{ form.submit(class="btn btn-success") }}
+
+                <a href="{{ url_for('user.my_bookings') }}"
+                   class="btn btn-secondary">
+
+                    Back
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

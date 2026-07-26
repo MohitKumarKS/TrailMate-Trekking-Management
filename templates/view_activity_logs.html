@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}
+Activity Logs
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Activity Logs</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+    {% if activity_logs %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Activity</th>
+                <th>Time</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for log in activity_logs %}
+
+        <tr>
+
+            <td>{{ log.id }}</td>
+
+            <td>{{ log.user.full_name }}</td>
+
+            <td>{{ log.user.role }}</td>
+
+            <td>{{ log.action }}</td>
+
+            <td>{{ log.timestamp.strftime("%d-%m-%Y %H:%M") }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        No activity logs found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

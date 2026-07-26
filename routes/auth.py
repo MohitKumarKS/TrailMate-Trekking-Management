@@ -5,7 +5,7 @@ from flask import render_template
 from flask import url_for
 from forms import LoginForm
 from flask import session
-
+from utils import log_activity
 from utils import verify_password
 from database import db
 from forms import UserRegistrationForm
@@ -52,7 +52,10 @@ def register():
 
         db.session.add(user)
         db.session.commit()
-
+        log_activity(
+    user.id,
+    "Registered as User"
+)
         flash(
             "Registration successful. Please login.",
             "success"
@@ -115,8 +118,11 @@ def login():
 
         session["user_id"] = user.id
         session["role"] = user.role
-        session["name"] = user.full_name
-
+        session["full_name"] = user.full_name
+        log_activity(
+    user.id,
+    "Logged In"
+)
         flash(
             "Login Successful.",
             "success"
@@ -136,6 +142,10 @@ def login():
     )
 @auth_bp.route("/logout")
 def logout():
+    log_activity(
+    session["user_id"],
+    "Logged Out"
+)
 
     session.clear()
 

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Reviews
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>My Reviews</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('user.dashboard') }}"
+           class="btn btn-secondary">
+
+            Dashboard
+
+        </a>
+
+        <a href="{{ url_for('user.my_bookings') }}"
+           class="btn btn-primary">
+
+            My Bookings
+
+        </a>
+
+    </div>
+
+    {% if reviews %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>Trek</th>
+                <th>Location</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Reviewed On</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for review in reviews %}
+
+        <tr>
+
+            <td>{{ review.id }}</td>
+
+            <td>{{ review.trek.name }}</td>
+
+            <td>{{ review.trek.location }}</td>
+
+            <td>{{ review.rating }}/5</td>
+
+            <td>{{ review.comment }}</td>
+
+            <td>{{ review.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        You have not submitted any reviews yet.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

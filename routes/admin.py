@@ -5,13 +5,18 @@ from flask import url_for
 from flask import flash
 from flask import session
 from flask import request
-from models import StaffAssignment
 from database import db
-from models import Trek
-from models import User
-from models import Booking
 from forms import AssignStaffForm
+from utils import log_activity
 from forms import TrekForm
+from models import (
+    User,
+    Trek,
+    Booking,
+    StaffAssignment,
+    Review,
+    ActivityLog
+)
 
 admin_bp = Blueprint(
     "admin",
@@ -40,7 +45,7 @@ def dashboard():
 
     return render_template(
         "admin_dashboard.html",
-        admin_name=session["name"],
+        admin_name=session["full_name"],
         total_treks=total_treks,
         total_users=total_users,
         total_bookings=total_bookings
@@ -81,7 +86,10 @@ def add_trek():
 
         db.session.add(trek)
         db.session.commit()
-
+        log_activity(
+    session["user_id"],
+    f"Added Trek: {trek.name}"
+)
         flash("Trek added successfully.", "success")
 
         return redirect(url_for("admin.view_treks"))
@@ -147,7 +155,10 @@ def edit_trek(trek_id):
         trek.end_date = form.end_date.data
 
         db.session.commit()
-
+        log_activity(
+    session["user_id"],
+    f"Edited Trek: {trek.name}"
+)
         flash("Trek updated successfully.", "success")
 
         return redirect(url_for("admin.view_treks"))
@@ -178,7 +189,10 @@ def delete_trek(trek_id):
 
     db.session.delete(trek)
     db.session.commit()
-
+    log_activity(
+    session["user_id"],
+    f"Deleted Trek: {trek_name}"
+)
     flash("Trek deleted successfully.", "success")
 
     return redirect(url_for("admin.view_treks"))
@@ -232,20 +246,33 @@ def assign_staff():
         (trek.id, trek.name)
         for trek in Trek.query.all()
     ]
-
     if form.validate_on_submit():
 
+        existing = StaffAssignment.query.filter_by(
+        staff_id=form.staff_id.data,
+        trek_id=form.trek_id.data
+        ).first()
+
+        if existing:
+            flash("This staff member is already assigned to this trek.", "warning")
+            return redirect(url_for("admin.assign_staff"))
+
         assignment = StaffAssignment(
-            staff_id=form.staff_id.data,
-            trek_id=form.trek_id.data
-        )
+        staff_id=form.staff_id.data,
+        trek_id=form.trek_id.data
+    )
 
         db.session.add(assignment)
         db.session.commit()
-
+        trek = Trek.query.get(form.trek_id.data)
+        log_activity(
+    session["user_id"],
+    f"Assigned Staff to Trek: {trek.name}"
+)
         flash("Staff assigned successfully.", "success")
 
         return redirect(url_for("admin.view_assignments"))
+    
 
     return render_template(
         "assign_staff.html",
@@ -273,4 +300,87 @@ def view_assignments():
     return render_template(
         "view_assignments.html",
         assignments=assignments
+    )
+@admin_bp.route("/view-bookings")
+def view_bookings():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        return redirect(url_for("auth.login"))
+
+    bookings = Booking.query.order_by(
+        Booking.booking_date.desc()
+    ).all()
+
+    return render_template(
+        "view_bookings.html",
+        bookings=bookings
+    )
+@admin_bp.route("/cancel-booking/<int:booking_id>")
+def cancel_booking(booking_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        return redirect(url_for("auth.login"))
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.booking_status == "Cancelled":
+        flash("Booking is already cancelled.", "warning")
+        return redirect(url_for("admin.view_bookings"))
+
+    trek = booking.trek
+
+    trek.available_slots += 1
+
+    if trek.available_slots > 0:
+        trek.status = "Open"
+
+    booking.booking_status = "Cancelled"
+
+    db.session.commit()
+    log_activity(
+    session["user_id"],
+    f"Cancelled Booking: {trek.name}"
+)
+    flash("Booking cancelled successfully.", "success")
+
+    return redirect(url_for("admin.view_bookings"))
+@admin_bp.route("/view-reviews")
+def view_reviews():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        return redirect(url_for("auth.login"))
+
+    reviews = Review.query.order_by(
+        Review.created_at.desc()
+    ).all()
+
+    return render_template(
+        "view_reviews.html",
+        reviews=reviews
+    )
+@admin_bp.route("/activity-logs")
+def view_activity_logs():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        return redirect(url_for("auth.login"))
+
+    activity_logs = ActivityLog.query.order_by(
+        ActivityLog.timestamp.desc()
+    ).all()
+
+    return render_template(
+        "view_activity_logs.html",
+        activity_logs=activity_logs
     )
