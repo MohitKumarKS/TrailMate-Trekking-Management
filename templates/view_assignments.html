@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}
+Staff Assignments
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Staff Assignments</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('admin.assign_staff') }}"
+           class="btn btn-primary">
+            Assign Staff
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Dashboard
+        </a>
+
+    </div>
+
+    {% if assignments %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>Staff</th>
+                <th>Trek</th>
+                <th>Assigned On</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for assignment in assignments %}
+
+        <tr>
+
+            <td>{{ assignment.id }}</td>
+
+            <td>{{ assignment.staff.full_name }}</td>
+
+            <td>{{ assignment.trek.name }}</td>
+
+            <td>{{ assignment.assigned_on.strftime("%d-%m-%Y %H:%M") }}</td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        No staff assignments found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

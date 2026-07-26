@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}
+View Staff
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Staff Members</h2>
+
+    <hr>
+
+    <div class="mb-3">
+
+        <a href="{{ url_for('admin.assign_staff') }}"
+           class="btn btn-primary">
+            Assign Staff
+        </a>
+
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="btn btn-secondary">
+            Dashboard
+        </a>
+
+    </div>
+
+    {% if staff_members %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for staff in staff_members %}
+
+            <tr>
+
+                <td>{{ staff.id }}</td>
+
+                <td>{{ staff.full_name }}</td>
+
+                <td>{{ staff.email }}</td>
+
+                <td>{{ staff.phone }}</td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">
+
+        No staff members found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

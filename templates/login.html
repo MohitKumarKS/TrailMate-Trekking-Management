@@ -1,14 +1,47 @@
-<!doctype html>
-<html>
-  <head>
-    <title>TrailMate Login</title>
-  </head>
+{% extends "base.html" %}
 
-  <body>
-    <h1>TrailMate</h1>
+{% block title %}
+Login
+{% endblock %}
 
-    <h2>Login Page</h2>
+{% block content %}
 
-    <p>Authentication module is under development.</p>
-  </body>
-</html>
+<div class="container mt-5" style="max-width:500px;">
+
+    <h2 class="mb-4">Login</h2>
+
+    <form method="POST">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+
+            {{ form.email.label }}
+
+            {{ form.email(class="form-control") }}
+
+        </div>
+
+        <div class="mb-3">
+
+            {{ form.password.label }}
+
+            {{ form.password(class="form-control") }}
+
+        </div>
+
+        {{ form.submit(class="btn btn-primary w-100") }}
+
+    </form>
+
+    <hr>
+
+    <a href="{{ url_for('auth.register') }}">
+
+        Create New Account
+
+    </a>
+
+</div>
+
+{% endblock %}

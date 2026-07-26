@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}
+Assign Staff
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Assign Staff to Trek</h2>
+
+    <hr>
+
+    <form method="POST">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+
+            {{ form.staff_id.label(class="form-label") }}
+
+            {{ form.staff_id(class="form-select") }}
+
+        </div>
+
+        <div class="mb-3">
+
+            {{ form.trek_id.label(class="form-label") }}
+
+            {{ form.trek_id(class="form-select") }}
+
+        </div>
+
+        <div class="mt-3">
+
+            {{ form.submit(class="btn btn-success") }}
+
+            <a href="{{ url_for('admin.view_staff') }}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}
+Add Trek
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Add New Trek</h2>
+
+    <hr>
+
+    <form method="POST">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.name.label(class="form-label") }}
+            {{ form.name(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.location.label(class="form-label") }}
+            {{ form.location(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.difficulty.label(class="form-label") }}
+            {{ form.difficulty(class="form-select") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.duration.label(class="form-label") }}
+            {{ form.duration(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.capacity.label(class="form-label") }}
+            {{ form.capacity(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.available_slots.label(class="form-label") }}
+            {{ form.available_slots(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.start_date.label(class="form-label") }}
+            {{ form.start_date(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.end_date.label(class="form-label") }}
+            {{ form.end_date(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control", rows="4") }}
+        </div>
+
+        <div class="mt-4">
+
+            {{ form.submit(class="btn btn-success") }}
+
+            <a href="{{ url_for('admin.view_treks') }}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
