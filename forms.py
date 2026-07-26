@@ -4,7 +4,7 @@ from wtforms import StringField
 from wtforms import SubmitField
 from wtforms.validators import EqualTo
 from wtforms.validators import DataRequired
-from wtforms.validators import Email
+from wtforms.validators import Email,NumberRange
 from wtforms.validators import Length
 from wtforms import StringField, IntegerField, TextAreaField
 from wtforms import SelectField, DateField
@@ -12,7 +12,7 @@ from wtforms.validators import DataRequired
 from wtforms import SelectField
 from wtforms import (
     IntegerField,
-    TextAreaField,NumberRange
+    TextAreaField
 )
 class LoginForm(FlaskForm):
 
