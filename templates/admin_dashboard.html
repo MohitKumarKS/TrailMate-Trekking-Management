@@ -49,6 +49,11 @@ block content %}
       <a href="{{ url_for('admin.view_staff') }}" class="btn btn-info">
         View Staff
       </a>
+
+      <a href="{{ url_for('admin.view_users') }}" class="btn btn-info">
+        View Users
+      </a>
+
       <a href="{{ url_for('admin.pending_staff') }}" class="btn btn-warning">
     Pending Staff Requests
 </a>
@@ -71,11 +76,16 @@ block content %}
       <a href="{{ url_for('admin.view_reviews') }}" class="btn btn-primary">
         View Reviews
       </a>
+
       <a
         href="{{ url_for('admin.view_activity_logs') }}"
         class="btn btn-warning"
       >
         Activity Logs
+      </a>
+
+      <a href="{{ url_for('admin.search') }}" class="btn btn-secondary">
+        Search
       </a>
 
       <a href="{{ url_for('auth.logout') }}" class="btn btn-danger"> Logout </a>

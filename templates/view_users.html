@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}View Users{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="page-title">Users</h2>
+
+    <hr>
+
+    <div class="mb-3">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+    </div>
+
+    {% if users %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Blacklisted</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.full_name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone }}</td>
+                <td>{{ "Yes" if user.is_blacklisted else "No" }}</td>
+                <td>
+                    {% if user.is_blacklisted %}
+                    <a href="{{ url_for('admin.unblacklist_user', user_id=user.id) }}" class="btn btn-success btn-sm">Unblacklist</a>
+                    {% else %}
+                    <a href="{{ url_for('admin.blacklist_user', user_id=user.id) }}" class="btn btn-danger btn-sm">Blacklist</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">No users found.</div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

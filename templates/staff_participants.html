@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Participants - {{ trek.name }}{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Participants for {{ trek.name }}</h2>
+
+    <hr>
+
+    <a href="{{ url_for('staff.view_assigned_treks') }}" class="btn btn-secondary mb-3">Back</a>
+
+    {% if bookings %}
+
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Booking ID</th>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Booking Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.id }}</td>
+                <td>{{ booking.user.full_name }}</td>
+                <td>{{ booking.user.email }}</td>
+                <td>{{ booking.user.phone }}</td>
+                <td>{{ booking.booking_status }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="alert alert-info">No participants found for this trek.</div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -4,23 +4,20 @@ from flask import (
     redirect,
     url_for,
     flash,
-    session
+    session,
+    request
 )
 from utils import log_activity
 from models import (
     Trek,
     Booking,
-    Review
+    Review,
+    User
 )
 
 from forms import ReviewForm
 
 from database import db
-
-from models import (
-    Trek,
-    Booking
-)
 
 user_bp = Blueprint(
     "user",
@@ -34,26 +31,55 @@ def dashboard():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
 
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
     return render_template(
         "user_dashboard.html",
         user_name=session["full_name"]
     )
+
+
 @user_bp.route("/treks")
 def view_treks():
 
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
 
-    treks = Trek.query.filter_by(status="Open").all()
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    difficulty = request.args.get("difficulty", "").strip()
+    location = request.args.get("location", "").strip()
+
+    treks_query = Trek.query.filter_by(status="Open")
+
+    if difficulty:
+        treks_query = treks_query.filter_by(difficulty=difficulty)
+
+    if location:
+        treks_query = treks_query.filter(Trek.location.ilike(f"%{location}%"))
+
+    treks = treks_query.all()
 
     return render_template(
         "view_available_treks.html",
-        treks=treks
+        treks=treks,
+        difficulty=difficulty,
+        location=location
     )
+
+
 @user_bp.route("/book/<int:trek_id>")
 def book_trek(trek_id):
 
     if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
         return redirect(url_for("auth.login"))
 
     trek = Trek.query.get_or_404(trek_id)
@@ -85,7 +111,7 @@ def book_trek(trek_id):
     trek.available_slots -= 1
 
     if trek.available_slots == 0:
-        trek.status = "Full"
+        trek.status = "Closed"
 
     db.session.commit()
     log_activity(
@@ -95,10 +121,16 @@ def book_trek(trek_id):
     flash("Trek booked successfully.", "success")
 
     return redirect(url_for("user.my_bookings"))
+
+
 @user_bp.route("/my-bookings")
 def my_bookings():
 
     if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
         return redirect(url_for("auth.login"))
 
     bookings = Booking.query.filter_by(
@@ -109,10 +141,16 @@ def my_bookings():
         "my_bookings.html",
         bookings=bookings
     )
+
+
 @user_bp.route("/cancel-booking/<int:booking_id>")
 def cancel_booking(booking_id):
 
     if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
         return redirect(url_for("auth.login"))
 
     booking = Booking.query.get_or_404(booking_id)
@@ -120,7 +158,7 @@ def cancel_booking(booking_id):
     if booking.user_id != session["user_id"]:
         flash("Unauthorized access.", "danger")
         return redirect(url_for("user.my_bookings"))
-    
+
     trek = booking.trek
 
     trek.available_slots += 1
@@ -138,10 +176,16 @@ def cancel_booking(booking_id):
     flash("Booking cancelled successfully.", "success")
 
     return redirect(url_for("user.my_bookings"))
+
+
 @user_bp.route("/review/<int:trek_id>", methods=["GET", "POST"])
 def add_review(trek_id):
 
     if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
         return redirect(url_for("auth.login"))
 
     trek = Trek.query.get_or_404(trek_id)
@@ -191,10 +235,16 @@ def add_review(trek_id):
         form=form,
         trek=trek
     )
+
+
 @user_bp.route("/my-reviews")
 def my_reviews():
 
     if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
         return redirect(url_for("auth.login"))
 
     reviews = Review.query.filter_by(
@@ -206,4 +256,56 @@ def my_reviews():
     return render_template(
         "my_reviews.html",
         reviews=reviews
-    )   
+    )
+
+
+# -------------------------
+# Issue 10: Edit Profile
+# -------------------------
+
+@user_bp.route("/edit-profile", methods=["GET", "POST"])
+def edit_profile():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "user":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    user = User.query.get_or_404(session["user_id"])
+
+    if request.method == "POST":
+
+        full_name = request.form.get("full_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+
+        if not full_name or not phone or not email:
+            flash("All fields are required.", "danger")
+            return render_template("edit_profile.html", user=user)
+
+        existing = User.query.filter(
+            User.email == email,
+            User.id != user.id
+        ).first()
+
+        if existing:
+            flash("Email already in use.", "danger")
+            return render_template("edit_profile.html", user=user)
+
+        user.full_name = full_name
+        user.phone = phone
+        user.email = email
+
+        db.session.commit()
+
+        session["full_name"] = user.full_name
+
+        log_activity(session["user_id"], "Updated Profile")
+
+        flash("Profile updated successfully.", "success")
+
+        return redirect(url_for("user.dashboard"))
+
+    return render_template("edit_profile.html", user=user)

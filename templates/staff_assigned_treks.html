@@ -17,6 +17,7 @@
                 <th>Location</th>
                 <th>Status</th>
                 <th>Available Slots</th>
+                <th>Registered Users</th>
                 <th>Action</th>
             </tr>
 
@@ -36,6 +37,8 @@
 
                 <td>{{ assignment.trek.available_slots }}</td>
 
+                <td>{{ assignment.trek.bookings | length }}</td>
+
                 <td>
 
                     <a
@@ -43,6 +46,14 @@
                         class="btn btn-primary btn-sm">
 
                         Update
+
+                    </a>
+
+                    <a
+                        href="{{ url_for('staff.view_participants', trek_id=assignment.trek.id) }}"
+                        class="btn btn-info btn-sm">
+
+                        Participants
 
                     </a>
 

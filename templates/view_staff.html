@@ -38,6 +38,8 @@ View Staff
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
+                <th>Blacklisted</th>
+                <th>Action</th>
 
             </tr>
 
@@ -56,6 +58,16 @@ View Staff
                 <td>{{ staff.email }}</td>
 
                 <td>{{ staff.phone }}</td>
+
+                <td>{{ "Yes" if staff.is_blacklisted else "No" }}</td>
+
+                <td>
+                    {% if staff.is_blacklisted %}
+                    <a href="{{ url_for('admin.unblacklist_user', user_id=staff.id) }}" class="btn btn-success btn-sm">Unblacklist</a>
+                    {% else %}
+                    <a href="{{ url_for('admin.blacklist_user', user_id=staff.id) }}" class="btn btn-danger btn-sm">Blacklist</a>
+                    {% endif %}
+                </td>
 
             </tr>
 

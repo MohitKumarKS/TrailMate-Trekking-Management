@@ -30,6 +30,31 @@ Available Treks
 
     </div>
 
+    <form method="GET" action="{{ url_for('user.view_treks') }}" class="row g-2 mb-4">
+
+        <div class="col-md-4">
+            <select name="difficulty" class="form-select">
+                <option value="">All Difficulties</option>
+                <option value="Easy" {% if difficulty == "Easy" %}selected{% endif %}>Easy</option>
+                <option value="Medium" {% if difficulty == "Medium" %}selected{% endif %}>Medium</option>
+                <option value="Hard" {% if difficulty == "Hard" %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <input type="text" name="location" class="form-control" placeholder="Filter by location" value="{{ location }}">
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+
+        <div class="col-md-2">
+            <a href="{{ url_for('user.view_treks') }}" class="btn btn-secondary w-100">Clear</a>
+        </div>
+
+    </form>
+
     {% if treks %}
 
     <table class="table table-bordered table-hover">

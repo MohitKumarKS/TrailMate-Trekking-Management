@@ -29,6 +29,13 @@ block content %}
           My Reviews
         </a>
 
+        <a
+          href="{{ url_for('user.edit_profile') }}"
+          class="btn btn-warning btn-lg"
+        >
+          Edit Profile
+        </a>
+
         <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-lg">
           Logout
         </a>

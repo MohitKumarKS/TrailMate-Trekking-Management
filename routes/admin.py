@@ -171,7 +171,7 @@ def edit_trek(trek_id):
 
 
 # -------------------------
-# Delete Trek
+# Delete Trek  (Issue 1 fix: save trek.name before delete)
 # -------------------------
 
 @admin_bp.route("/delete_trek/<int:trek_id>")
@@ -186,6 +186,8 @@ def delete_trek(trek_id):
         return redirect(url_for("auth.login"))
 
     trek = Trek.query.get_or_404(trek_id)
+
+    trek_name = trek.name
 
     db.session.delete(trek)
     db.session.commit()
@@ -301,6 +303,7 @@ def view_assignments():
         "view_assignments.html",
         assignments=assignments
     )
+
 @admin_bp.route("/view-bookings")
 def view_bookings():
 
@@ -318,6 +321,7 @@ def view_bookings():
         "view_bookings.html",
         bookings=bookings
     )
+
 @admin_bp.route("/cancel-booking/<int:booking_id>")
 def cancel_booking(booking_id):
 
@@ -350,6 +354,7 @@ def cancel_booking(booking_id):
     flash("Booking cancelled successfully.", "success")
 
     return redirect(url_for("admin.view_bookings"))
+
 @admin_bp.route("/view-reviews")
 def view_reviews():
 
@@ -367,6 +372,7 @@ def view_reviews():
         "view_reviews.html",
         reviews=reviews
     )
+
 @admin_bp.route("/activity-logs")
 def view_activity_logs():
 
@@ -384,6 +390,7 @@ def view_activity_logs():
         "view_activity_logs.html",
         activity_logs=activity_logs
     )
+
 @admin_bp.route("/pending-staff")
 def pending_staff():
 
@@ -404,6 +411,7 @@ def pending_staff():
         "pending_staff.html",
         staff=staff
     )
+
 @admin_bp.route("/approve-staff/<int:user_id>")
 def approve_staff(user_id):
 
@@ -430,6 +438,7 @@ def approve_staff(user_id):
     )
 
     return redirect(url_for("admin.pending_staff"))
+
 @admin_bp.route("/reject-staff/<int:user_id>")
 def reject_staff(user_id):
 
@@ -451,3 +460,136 @@ def reject_staff(user_id):
     )
 
     return redirect(url_for("admin.pending_staff"))
+
+
+# -------------------------
+# Issue 4: Admin Search
+# -------------------------
+
+@admin_bp.route("/search")
+def search():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    query = request.args.get("q", "").strip()
+
+    treks = []
+    users = []
+    staff = []
+
+    if query:
+        treks = Trek.query.filter(
+            (Trek.name.ilike(f"%{query}%")) |
+            (Trek.id == query if query.isdigit() else Trek.id == -1)
+        ).all()
+
+        users = User.query.filter(
+            User.role == "user"
+        ).filter(
+            (User.full_name.ilike(f"%{query}%")) |
+            (User.id == query if query.isdigit() else User.id == -1)
+        ).all()
+
+        staff = User.query.filter(
+            User.role == "staff"
+        ).filter(
+            (User.full_name.ilike(f"%{query}%")) |
+            (User.id == query if query.isdigit() else User.id == -1)
+        ).all()
+
+    return render_template(
+        "search_results.html",
+        query=query,
+        treks=treks,
+        users=users,
+        staff=staff
+    )
+
+
+# -------------------------
+# Issue 5: Blacklist
+# -------------------------
+
+@admin_bp.route("/blacklist/<int:user_id>")
+def blacklist_user(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    user = User.query.get_or_404(user_id)
+
+    user.is_blacklisted = True
+
+    db.session.commit()
+
+    log_activity(
+        session["user_id"],
+        f"Blacklisted user: {user.full_name}"
+    )
+
+    flash(f"{user.full_name} has been blacklisted.", "success")
+
+    if user.role == "staff":
+        return redirect(url_for("admin.view_staff"))
+
+    return redirect(url_for("admin.view_users"))
+
+
+@admin_bp.route("/unblacklist/<int:user_id>")
+def unblacklist_user(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    user = User.query.get_or_404(user_id)
+
+    user.is_blacklisted = False
+
+    db.session.commit()
+
+    log_activity(
+        session["user_id"],
+        f"Unblacklisted user: {user.full_name}"
+    )
+
+    flash(f"{user.full_name} has been unblacklisted.", "success")
+
+    if user.role == "staff":
+        return redirect(url_for("admin.view_staff"))
+
+    return redirect(url_for("admin.view_users"))
+
+
+# -------------------------
+# Issue 6: View Users
+# -------------------------
+
+@admin_bp.route("/view-users")
+def view_users():
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("role") != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    users = User.query.filter_by(role="user").all()
+
+    return render_template(
+        "view_users.html",
+        users=users
+    )

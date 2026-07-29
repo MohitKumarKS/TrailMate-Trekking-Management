@@ -6,7 +6,7 @@ from flask import flash
 from flask import render_template
 
 from database import db
-from models import Trek, StaffAssignment
+from models import Trek, StaffAssignment, Booking
 from forms import StaffTrekUpdateForm
 from utils import log_activity
 
@@ -113,4 +113,39 @@ def edit_trek(trek_id):
         "staff_edit_trek.html",
         form=form,
         trek=trek
+    )
+
+
+# -------------------------
+# Issue 7: Participant List
+# -------------------------
+
+@staff_bp.route("/participants/<int:trek_id>")
+def view_participants(trek_id):
+
+    if "user_id" not in session:
+        flash("Please login first.", "warning")
+        return redirect(url_for("auth.login"))
+
+    if session["role"] != "staff":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    assignment = StaffAssignment.query.filter_by(
+        staff_id=session["user_id"],
+        trek_id=trek_id
+    ).first()
+
+    if not assignment:
+        flash("You are not assigned to this trek.", "danger")
+        return redirect(url_for("staff.view_assigned_treks"))
+
+    trek = Trek.query.get_or_404(trek_id)
+
+    bookings = Booking.query.filter_by(trek_id=trek_id).all()
+
+    return render_template(
+        "staff_participants.html",
+        trek=trek,
+        bookings=bookings
     )
