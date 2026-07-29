@@ -1,92 +1,78 @@
 {% extends "base.html" %}
 
-{% block title %}
-View Staff
-{% endblock %}
+{% block title %}View Staff{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">Staff Members</h2>
-
-    <hr>
-
-    <div class="mb-3">
-
-        <a href="{{ url_for('admin.assign_staff') }}"
-           class="btn btn-primary">
-            Assign Staff
+<div class="page-header">
+    <h2><i class="bi bi-person-badge me-2"></i>Staff Members</h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('admin.assign_staff') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i>Assign Staff
         </a>
-
-        <a href="{{ url_for('admin.dashboard') }}"
-           class="btn btn-secondary">
-            Dashboard
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
         </a>
-
     </div>
-
-    {% if staff_members %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-            <tr>
-
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Blacklisted</th>
-                <th>Action</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% for staff in staff_members %}
-
-            <tr>
-
-                <td>{{ staff.id }}</td>
-
-                <td>{{ staff.full_name }}</td>
-
-                <td>{{ staff.email }}</td>
-
-                <td>{{ staff.phone }}</td>
-
-                <td>{{ "Yes" if staff.is_blacklisted else "No" }}</td>
-
-                <td>
-                    {% if staff.is_blacklisted %}
-                    <a href="{{ url_for('admin.unblacklist_user', user_id=staff.id) }}" class="btn btn-success btn-sm">Unblacklist</a>
-                    {% else %}
-                    <a href="{{ url_for('admin.blacklist_user', user_id=staff.id) }}" class="btn btn-danger btn-sm">Blacklist</a>
-                    {% endif %}
-                </td>
-
-            </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div class="alert alert-info">
-
-        No staff members found.
-
-    </div>
-
-    {% endif %}
-
 </div>
+
+{% if staff_members %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for staff in staff_members %}
+                <tr>
+                    <td class="text-muted">{{ staff.id }}</td>
+                    <td class="fw-semibold">{{ staff.full_name }}</td>
+                    <td>{{ staff.email }}</td>
+                    <td>{{ staff.phone }}</td>
+                    <td>
+                        {% if staff.is_blacklisted %}
+                            <span class="badge badge-blacklisted"><i class="bi bi-slash-circle me-1"></i>Blacklisted</span>
+                        {% else %}
+                            <span class="badge badge-active"><i class="bi bi-check-circle me-1"></i>Active</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if staff.is_blacklisted %}
+                            <a href="{{ url_for('admin.unblacklist_user', user_id=staff.id) }}" class="btn btn-success btn-sm">
+                                <i class="bi bi-check-circle me-1"></i>Unblacklist
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('admin.blacklist_user', user_id=staff.id) }}" class="btn btn-danger btn-sm">
+                                <i class="bi bi-slash-circle me-1"></i>Blacklist
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-person-badge"></i></span>
+        <h5>No Staff Members Found</h5>
+        <p>No approved staff members in the system yet.</p>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

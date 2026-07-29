@@ -1,80 +1,65 @@
 {% extends "base.html" %}
 
-{% block title %}
-Staff Assignments
-{% endblock %}
+{% block title %}Staff Assignments{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">Staff Assignments</h2>
-
-    <hr>
-
-    <div class="mb-3">
-
-        <a href="{{ url_for('admin.assign_staff') }}"
-           class="btn btn-primary">
-            Assign Staff
+<div class="page-header">
+    <h2><i class="bi bi-list-check me-2"></i>Staff Assignments</h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('admin.assign_staff') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-person-plus me-1"></i>Assign Staff
         </a>
-
-        <a href="{{ url_for('admin.dashboard') }}"
-           class="btn btn-secondary">
-            Dashboard
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
         </a>
-
     </div>
-
-    {% if assignments %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-            <tr>
-
-                <th>ID</th>
-                <th>Staff</th>
-                <th>Trek</th>
-                <th>Assigned On</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% for assignment in assignments %}
-
-        <tr>
-
-            <td>{{ assignment.id }}</td>
-
-            <td>{{ assignment.staff.full_name }}</td>
-
-            <td>{{ assignment.trek.name }}</td>
-
-            <td>{{ assignment.assigned_on.strftime("%d-%m-%Y %H:%M") }}</td>
-
-        </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div class="alert alert-info">
-
-        No staff assignments found.
-
-    </div>
-
-    {% endif %}
-
 </div>
+
+{% if assignments %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Staff Member</th>
+                    <th>Trek</th>
+                    <th>Assigned On</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for assignment in assignments %}
+                <tr>
+                    <td class="text-muted">{{ assignment.id }}</td>
+                    <td class="fw-semibold">
+                        <i class="bi bi-person-badge text-muted me-1"></i>{{ assignment.staff.full_name }}
+                    </td>
+                    <td>
+                        <i class="bi bi-map text-muted me-1"></i>{{ assignment.trek.name }}
+                    </td>
+                    <td>{{ assignment.assigned_on.strftime("%d-%m-%Y %H:%M") }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-list-check"></i></span>
+        <h5>No Assignments Found</h5>
+        <p>No staff have been assigned to treks yet.</p>
+        <a href="{{ url_for('admin.assign_staff') }}" class="btn btn-primary mt-3">
+            <i class="bi bi-person-plus me-1"></i>Assign Staff
+        </a>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

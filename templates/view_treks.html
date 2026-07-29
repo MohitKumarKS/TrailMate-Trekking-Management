@@ -1,104 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %}
-View Treks
-{% endblock %}
+{% block title %}View Treks{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">All Treks</h2>
-
-    <hr>
-
-    <div class="mb-3">
-
-        <a href="{{ url_for('admin.add_trek') }}" class="btn btn-primary">
-            Add Trek
+<div class="page-header">
+    <h2><i class="bi bi-map me-2"></i>All Treks</h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('admin.add_trek') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Add Trek
         </a>
-
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
-            Dashboard
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
         </a>
-
     </div>
-
-    {% if treks %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-            <tr>
-
-                <th>ID</th>
-                <th>Name</th>
-                <th>Location</th>
-                <th>Difficulty</th>
-                <th>Duration</th>
-                <th>Capacity</th>
-                <th>Available Slots</th>
-                <th>Status</th>
-                <th>Actions</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% for trek in treks %}
-
-            <tr>
-
-                <td>{{ trek.id }}</td>
-
-                <td>{{ trek.name }}</td>
-
-                <td>{{ trek.location }}</td>
-
-                <td>{{ trek.difficulty }}</td>
-
-                <td>{{ trek.duration }} Days</td>
-
-                <td>{{ trek.capacity }}</td>
-
-                <td>{{ trek.available_slots }}</td>
-
-                <td>{{ trek.status }}</td>
-
-                <td>
-
-                    <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}"
-                       class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
-
-                    <a href="{{ url_for('admin.delete_trek', trek_id=trek.id) }}"
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Are you sure you want to delete this trek?');">
-                        Delete
-                    </a>
-
-                </td>
-
-            </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-        <div class="alert alert-info">
-            No treks found.
-        </div>
-
-    {% endif %}
-
 </div>
+
+{% if treks %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Duration</th>
+                    <th>Capacity</th>
+                    <th>Slots</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for trek in treks %}
+                <tr>
+                    <td class="text-muted">{{ trek.id }}</td>
+                    <td class="fw-semibold">{{ trek.name }}</td>
+                    <td><i class="bi bi-geo-alt text-muted me-1"></i>{{ trek.location }}</td>
+                    <td>
+                        {% if trek.difficulty == 'Easy' %}
+                            <span class="badge bg-success">{{ trek.difficulty }}</span>
+                        {% elif trek.difficulty == 'Medium' %}
+                            <span class="badge bg-warning text-dark">{{ trek.difficulty }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ trek.difficulty }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ trek.duration }} Days</td>
+                    <td>{{ trek.capacity }}</td>
+                    <td><span class="badge bg-info text-dark">{{ trek.available_slots }}</span></td>
+                    <td>
+                        {% if trek.status == 'upcoming' %}
+                            <span class="badge badge-upcoming">Upcoming</span>
+                        {% elif trek.status == 'ongoing' %}
+                            <span class="badge badge-ongoing">Ongoing</span>
+                        {% elif trek.status == 'completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% elif trek.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ trek.status | capitalize }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-warning btn-sm me-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a href="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Are you sure you want to delete this trek?');">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-map"></i></span>
+        <h5>No Treks Found</h5>
+        <p>Get started by adding your first trek.</p>
+        <a href="{{ url_for('admin.add_trek') }}" class="btn btn-primary mt-3">
+            <i class="bi bi-plus-circle me-1"></i>Add Trek
+        </a>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

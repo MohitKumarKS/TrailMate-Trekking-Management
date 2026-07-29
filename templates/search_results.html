@@ -4,107 +4,159 @@
 
 {% block content %}
 
-<div class="container mt-4">
+<div class="page-header">
+    <h2><i class="bi bi-search me-2"></i>Search</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
+</div>
 
-    <h2>Search Results</h2>
+<!-- Search Bar -->
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <form method="GET" action="{{ url_for('admin.search') }}">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-search text-muted"></i>
+                </span>
+                <input type="text" name="q" class="form-control border-start-0"
+                       placeholder="Search trek name, trek ID, user name, user ID, staff name, staff ID"
+                       value="{{ query }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-    <hr>
+{% if query %}
 
-    <form method="GET" action="{{ url_for('admin.search') }}" class="mb-4">
-        <div class="input-group">
-            <input type="text" name="q" class="form-control" placeholder="Search trek name, trek ID, user name, user ID, staff name, staff ID" value="{{ query }}">
-            <button class="btn btn-primary" type="submit">Search</button>
+    <!-- Treks Results -->
+    <h5 class="mb-2"><i class="bi bi-map me-2 text-success"></i>Treks</h5>
+    {% if treks %}
+    <div class="table-card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for trek in treks %}
+                    <tr>
+                        <td class="text-muted">{{ trek.id }}</td>
+                        <td class="fw-semibold">{{ trek.name }}</td>
+                        <td>{{ trek.location }}</td>
+                        <td>
+                            {% if trek.status == 'upcoming' %}
+                                <span class="badge badge-upcoming">Upcoming</span>
+                            {% elif trek.status == 'ongoing' %}
+                                <span class="badge badge-ongoing">Ongoing</span>
+                            {% elif trek.status == 'completed' %}
+                                <span class="badge badge-completed">Completed</span>
+                            {% elif trek.status == 'cancelled' %}
+                                <span class="badge badge-cancelled">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ trek.status | capitalize }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
         </div>
-    </form>
-
-    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mb-3">Dashboard</a>
-
-    {% if query %}
-
-        <h4>Treks</h4>
-        {% if treks %}
-        <table class="table table-bordered table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Location</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for trek in treks %}
-                <tr>
-                    <td>{{ trek.id }}</td>
-                    <td>{{ trek.name }}</td>
-                    <td>{{ trek.location }}</td>
-                    <td>{{ trek.status }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p class="text-muted">No treks found.</p>
-        {% endif %}
-
-        <h4 class="mt-4">Users</h4>
-        {% if users %}
-        <table class="table table-bordered table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Blacklisted</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for user in users %}
-                <tr>
-                    <td>{{ user.id }}</td>
-                    <td>{{ user.full_name }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ user.phone }}</td>
-                    <td>{{ "Yes" if user.is_blacklisted else "No" }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p class="text-muted">No users found.</p>
-        {% endif %}
-
-        <h4 class="mt-4">Staff</h4>
-        {% if staff %}
-        <table class="table table-bordered table-hover">
-            <thead class="table-dark">
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Blacklisted</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for member in staff %}
-                <tr>
-                    <td>{{ member.id }}</td>
-                    <td>{{ member.full_name }}</td>
-                    <td>{{ member.email }}</td>
-                    <td>{{ member.phone }}</td>
-                    <td>{{ "Yes" if member.is_blacklisted else "No" }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p class="text-muted">No staff found.</p>
-        {% endif %}
-
+    </div>
+    {% else %}
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i>No treks found for "<strong>{{ query }}</strong>".
+    </div>
     {% endif %}
 
-</div>
+    <!-- Users Results -->
+    <h5 class="mb-2"><i class="bi bi-people me-2 text-primary"></i>Users</h5>
+    {% if users %}
+    <div class="table-card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td class="text-muted">{{ user.id }}</td>
+                        <td class="fw-semibold">{{ user.full_name }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.phone }}</td>
+                        <td>
+                            {% if user.is_blacklisted %}
+                                <span class="badge badge-blacklisted">Blacklisted</span>
+                            {% else %}
+                                <span class="badge badge-active">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i>No users found for "<strong>{{ query }}</strong>".
+    </div>
+    {% endif %}
+
+    <!-- Staff Results -->
+    <h5 class="mb-2"><i class="bi bi-person-badge me-2 text-warning"></i>Staff</h5>
+    {% if staff %}
+    <div class="table-card mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for member in staff %}
+                    <tr>
+                        <td class="text-muted">{{ member.id }}</td>
+                        <td class="fw-semibold">{{ member.full_name }}</td>
+                        <td>{{ member.email }}</td>
+                        <td>{{ member.phone }}</td>
+                        <td>
+                            {% if member.is_blacklisted %}
+                                <span class="badge badge-blacklisted">Blacklisted</span>
+                            {% else %}
+                                <span class="badge badge-active">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i>No staff found for "<strong>{{ query }}</strong>".
+    </div>
+    {% endif %}
+
+{% endif %}
 
 {% endblock %}

@@ -1,96 +1,65 @@
 {% extends "base.html" %}
 
-{% block title %}
-View Reviews
-{% endblock %}
+{% block title %}View Reviews{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">All Reviews</h2>
-
-    <hr>
-
-    <div class="mb-3">
-
-        <a href="{{ url_for('admin.dashboard') }}"
-           class="btn btn-secondary">
-
-            Dashboard
-
-        </a>
-
-    </div>
-
-    {% if reviews %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-            <tr>
-
-                <th>ID</th>
-
-                <th>User</th>
-
-                <th>Email</th>
-
-                <th>Trek</th>
-
-                <th>Location</th>
-
-                <th>Rating</th>
-
-                <th>Comment</th>
-
-                <th>Reviewed On</th>
-
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-        {% for review in reviews %}
-
-        <tr>
-
-            <td>{{ review.id }}</td>
-
-            <td>{{ review.user.full_name }}</td>
-
-            <td>{{ review.user.email }}</td>
-
-            <td>{{ review.trek.name }}</td>
-
-            <td>{{ review.trek.location }}</td>
-
-            <td>{{ review.rating }}/5</td>
-
-            <td>{{ review.comment }}</td>
-
-            <td>{{ review.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
-
-        </tr>
-
-        {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div class="alert alert-info">
-
-        No reviews available.
-
-    </div>
-
-    {% endif %}
-
+<div class="page-header">
+    <h2><i class="bi bi-star me-2"></i>All Reviews</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
 </div>
+
+{% if reviews %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Trek</th>
+                    <th>Location</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Reviewed On</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for review in reviews %}
+                <tr>
+                    <td class="text-muted">{{ review.id }}</td>
+                    <td class="fw-semibold">{{ review.user.full_name }}</td>
+                    <td>{{ review.user.email }}</td>
+                    <td>{{ review.trek.name }}</td>
+                    <td><i class="bi bi-geo-alt text-muted me-1"></i>{{ review.trek.location }}</td>
+                    <td>
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-star-fill me-1"></i>{{ review.rating }}/5
+                        </span>
+                    </td>
+                    <td style="max-width:200px; white-space:normal;">{{ review.comment }}</td>
+                    <td>{{ review.created_at.strftime("%d-%m-%Y %H:%M") }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-star"></i></span>
+        <h5>No Reviews Found</h5>
+        <p>No reviews have been submitted yet.</p>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

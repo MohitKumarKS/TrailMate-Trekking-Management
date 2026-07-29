@@ -4,58 +4,70 @@
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">Users</h2>
-
-    <hr>
-
-    <div class="mb-3">
-        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Dashboard</a>
-    </div>
-
-    {% if users %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Blacklisted</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-
-        <tbody>
-        {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.full_name }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.phone }}</td>
-                <td>{{ "Yes" if user.is_blacklisted else "No" }}</td>
-                <td>
-                    {% if user.is_blacklisted %}
-                    <a href="{{ url_for('admin.unblacklist_user', user_id=user.id) }}" class="btn btn-success btn-sm">Unblacklist</a>
-                    {% else %}
-                    <a href="{{ url_for('admin.blacklist_user', user_id=user.id) }}" class="btn btn-danger btn-sm">Blacklist</a>
-                    {% endif %}
-                </td>
-            </tr>
-        {% endfor %}
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div class="alert alert-info">No users found.</div>
-
-    {% endif %}
-
+<div class="page-header">
+    <h2><i class="bi bi-people me-2"></i>Users</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
 </div>
+
+{% if users %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td class="text-muted">{{ user.id }}</td>
+                    <td class="fw-semibold">{{ user.full_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone }}</td>
+                    <td>
+                        {% if user.is_blacklisted %}
+                            <span class="badge badge-blacklisted"><i class="bi bi-slash-circle me-1"></i>Blacklisted</span>
+                        {% else %}
+                            <span class="badge badge-active"><i class="bi bi-check-circle me-1"></i>Active</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.is_blacklisted %}
+                            <a href="{{ url_for('admin.unblacklist_user', user_id=user.id) }}" class="btn btn-success btn-sm">
+                                <i class="bi bi-check-circle me-1"></i>Unblacklist
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('admin.blacklist_user', user_id=user.id) }}" class="btn btn-danger btn-sm">
+                                <i class="bi bi-slash-circle me-1"></i>Blacklist
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-people"></i></span>
+        <h5>No Users Found</h5>
+        <p>No registered users in the system yet.</p>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

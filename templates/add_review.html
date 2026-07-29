@@ -1,84 +1,58 @@
 {% extends "base.html" %}
 
-{% block title %}
-Add Review
-{% endblock %}
+{% block title %}Add Review{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<div class="page-header">
+    <h2><i class="bi bi-star me-2"></i>Add Review</h2>
+    <a href="{{ url_for('user.my_bookings') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Bookings
+    </a>
+</div>
 
-    <div class="card shadow">
+<div class="form-card">
 
-        <div class="card-header bg-primary text-white">
-
-            <h3 class="page-title">Add Review</h3>
-
+    <div class="d-flex align-items-center gap-2 mb-4 p-3 rounded" style="background:var(--primary-light);">
+        <i class="bi bi-map text-success fs-5"></i>
+        <div>
+            <div class="text-muted" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.5px;">Trek</div>
+            <div class="fw-bold" style="color:var(--primary-dark);">{{ trek.name }}</div>
         </div>
-
-        <div class="card-body">
-
-            <h4 class="mb-4">
-
-                Trek : {{ trek.name }}
-
-            </h4>
-
-            <form method="POST">
-
-                {{ form.hidden_tag() }}
-
-                <div class="mb-3">
-
-                    {{ form.rating.label(class="form-label") }}
-
-                    {{ form.rating(class="form-control") }}
-
-                    {% for error in form.rating.errors %}
-
-                        <div class="text-danger">
-
-                            {{ error }}
-
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-                <div class="mb-3">
-
-                    {{ form.comment.label(class="form-label") }}
-
-                    {{ form.comment(class="form-control", rows="5") }}
-
-                    {% for error in form.comment.errors %}
-
-                        <div class="text-danger">
-
-                            {{ error }}
-
-                        </div>
-
-                    {% endfor %}
-
-                </div>
-
-                {{ form.submit(class="btn btn-success") }}
-
-                <a href="{{ url_for('user.my_bookings') }}"
-                   class="btn btn-secondary">
-
-                    Back
-
-                </a>
-
-            </form>
-
-        </div>
-
     </div>
 
+    <form method="POST">
+
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+            {{ form.rating.label(class="form-label") }}
+            {{ form.rating(class="form-control", placeholder="Rating out of 5") }}
+            {% for error in form.rating.errors %}
+                <div class="text-danger mt-1" style="font-size:0.85rem;">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-4">
+            {{ form.comment.label(class="form-label") }}
+            {{ form.comment(class="form-control", rows="5", placeholder="Share your experience...") }}
+            {% for error in form.comment.errors %}
+                <div class="text-danger mt-1" style="font-size:0.85rem;">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-success") }}
+            <a href="{{ url_for('user.my_bookings') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-x me-1"></i>Cancel
+            </a>
+        </div>
+
+    </form>
 </div>
 
 {% endblock %}

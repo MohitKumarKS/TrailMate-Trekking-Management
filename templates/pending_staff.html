@@ -1,63 +1,60 @@
-{% extends "base.html" %} {% block title %} Pending Staff Requests {% endblock
-%} {% block content %}
+{% extends "base.html" %}
 
-<div class="container mt-4">
-  <h2>Pending Staff Requests</h2>
+{% block title %}Pending Staff Requests{% endblock %}
 
-  <hr />
+{% block content %}
 
-  {% if staff %}
-
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      {% for member in staff %}
-
-      <tr>
-        <td>{{ member.full_name }}</td>
-
-        <td>{{ member.email }}</td>
-
-        <td>{{ member.phone }}</td>
-
-        <td>
-          <a
-            href="{{ url_for('admin.approve_staff', user_id=member.id) }}"
-            class="btn btn-success btn-sm"
-          >
-            Approve
-          </a>
-
-          <a
-            href="{{ url_for('admin.reject_staff', user_id=member.id) }}"
-            class="btn btn-danger btn-sm"
-          >
-            Reject
-          </a>
-        </td>
-      </tr>
-
-      {% endfor %}
-    </tbody>
-  </table>
-
-  {% else %}
-
-  <div class="alert alert-info">No pending staff requests.</div>
-
-  {% endif %}
-
-  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
-    Back
-  </a>
+<div class="page-header">
+    <h2><i class="bi bi-person-check me-2"></i>Pending Staff Requests</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-speedometer2 me-1"></i>Dashboard
+    </a>
 </div>
+
+{% if staff %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for member in staff %}
+                <tr>
+                    <td class="fw-semibold">{{ member.full_name }}</td>
+                    <td>{{ member.email }}</td>
+                    <td>{{ member.phone }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.approve_staff', user_id=member.id) }}" class="btn btn-success btn-sm me-1">
+                            <i class="bi bi-check-lg me-1"></i>Approve
+                        </a>
+                        <a href="{{ url_for('admin.reject_staff', user_id=member.id) }}" class="btn btn-danger btn-sm">
+                            <i class="bi bi-x-lg me-1"></i>Reject
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-person-check"></i></span>
+        <h5>No Pending Requests</h5>
+        <p>All staff requests have been processed.</p>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

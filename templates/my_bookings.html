@@ -1,133 +1,101 @@
 {% extends "base.html" %}
 
-{% block title %}
-My Bookings
-{% endblock %}
+{% block title %}My Bookings{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
-
-    <h2 class="page-title">My Bookings</h2>
-
-    <hr>
-
-    <div class="mb-3">
-
-        <a href="{{ url_for('user.dashboard') }}"
-           class="btn btn-secondary">
-            Dashboard
+<div class="page-header">
+    <h2><i class="bi bi-calendar-check me-2"></i>My Bookings</h2>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('user.view_treks') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-map me-1"></i>Browse Treks
         </a>
-
-        <a href="{{ url_for('user.view_treks') }}"
-           class="btn btn-primary">
-            View Available Treks
+        <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-house me-1"></i>Dashboard
         </a>
-
     </div>
-
-    {% if bookings %}
-
-    <table class="table table-bordered table-hover">
-
-        <thead class="table-dark">
-
-            <tr>
-                <th>Booking ID</th>
-                <th>Trek Name</th>
-                <th>Location</th>
-                <th>Difficulty</th>
-                <th>Booking Date</th>
-                <th>Status</th>
-                <th>Action</th>
-                <th>Review</th>
-            </tr>
-
-        </thead>
-
-        <tbody>
-
-            {% for booking in bookings %}
-
-            <tr>
-
-                <td>{{ booking.id }}</td>
-
-                <td>{{ booking.trek.name }}</td>
-
-                <td>{{ booking.trek.location }}</td>
-
-                <td>{{ booking.trek.difficulty }}</td>
-
-                <td>{{ booking.booking_date.strftime("%d-%m-%Y %H:%M") }}</td>
-
-                <td>{{ booking.booking_status }}</td>
-
-                <!-- Cancel Booking -->
-
-                <td>
-
-                    {% if booking.booking_status == "Booked" %}
-
-                    <a href="{{ url_for('user.cancel_booking', booking_id=booking.id) }}"
-                       class="btn btn-danger btn-sm"
-                       onclick="return confirm('Are you sure you want to cancel this booking?')">
-
-                        Cancel
-
-                    </a>
-
-                    {% else %}
-
-                    <span class="badge bg-secondary">
-                        Cancelled
-                    </span>
-
-                    {% endif %}
-
-                </td>
-
-                <!-- Review -->
-
-                <td>
-
-                    {% if booking.booking_status == "Booked" %}
-
-                    <a href="{{ url_for('user.add_review', trek_id=booking.trek.id) }}"
-                       class="btn btn-success btn-sm">
-
-                        Add Review
-
-                    </a>
-
-                    {% else %}
-
-                    <span class="badge bg-secondary">
-                        -
-                    </span>
-
-                    {% endif %}
-
-                </td>
-
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div class="alert alert-info">
-
-        You have not booked any treks yet.
-
-    </div>
-
-    {% endif %}
-
 </div>
+
+{% if bookings %}
+
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Trek</th>
+                    <th>Location</th>
+                    <th>Difficulty</th>
+                    <th>Booking Date</th>
+                    <th>Status</th>
+                    <th>Cancel</th>
+                    <th>Review</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for booking in bookings %}
+                <tr>
+                    <td class="text-muted">{{ booking.id }}</td>
+                    <td class="fw-semibold">{{ booking.trek.name }}</td>
+                    <td><i class="bi bi-geo-alt text-muted me-1"></i>{{ booking.trek.location }}</td>
+                    <td>
+                        {% if booking.trek.difficulty == 'Easy' %}
+                            <span class="badge bg-success">{{ booking.trek.difficulty }}</span>
+                        {% elif booking.trek.difficulty == 'Medium' %}
+                            <span class="badge bg-warning text-dark">{{ booking.trek.difficulty }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ booking.trek.difficulty }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ booking.booking_date.strftime("%d-%m-%Y %H:%M") }}</td>
+                    <td>
+                        {% if booking.booking_status == "Booked" %}
+                            <span class="badge badge-booked"><i class="bi bi-check-circle me-1"></i>Booked</span>
+                        {% else %}
+                            <span class="badge badge-cancelled"><i class="bi bi-x-circle me-1"></i>Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.booking_status == "Booked" %}
+                            <a href="{{ url_for('user.cancel_booking', booking_id=booking.id) }}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                <i class="bi bi-x-circle me-1"></i>Cancel
+                            </a>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.booking_status == "Booked" %}
+                            <a href="{{ url_for('user.add_review', trek_id=booking.trek.id) }}" class="btn btn-success btn-sm">
+                                <i class="bi bi-star me-1"></i>Review
+                            </a>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<div class="card">
+    <div class="empty-state">
+        <span class="empty-icon"><i class="bi bi-calendar-x"></i></span>
+        <h5>No Bookings Yet</h5>
+        <p>You haven't booked any treks. Start exploring!</p>
+        <a href="{{ url_for('user.view_treks') }}" class="btn btn-primary mt-3">
+            <i class="bi bi-map me-1"></i>Browse Treks
+        </a>
+    </div>
+</div>
+
+{% endif %}
 
 {% endblock %}

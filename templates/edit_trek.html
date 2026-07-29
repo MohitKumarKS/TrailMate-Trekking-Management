@@ -1,81 +1,82 @@
 {% extends "base.html" %}
 
-{% block title %}
-Edit Trek
-{% endblock %}
+{% block title %}Edit Trek{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<div class="page-header">
+    <h2><i class="bi bi-pencil-square me-2"></i>Edit Trek</h2>
+    <a href="{{ url_for('admin.view_treks') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Treks
+    </a>
+</div>
 
-    <h2 class="page-title">Edit Trek</h2>
-
-    <hr>
-
+<div class="form-card form-card-wide">
     <form method="POST">
 
         {{ form.hidden_tag() }}
 
-        <div class="mb-3">
-            {{ form.name.label(class="form-label") }}
-            {{ form.name(class="form-control") }}
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control") }}
+            </div>
+
+            <div class="col-md-6">
+                {{ form.location.label(class="form-label") }}
+                {{ form.location(class="form-control") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.difficulty.label(class="form-label") }}
+                {{ form.difficulty(class="form-select") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.duration.label(class="form-label") }}
+                {{ form.duration(class="form-control") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.capacity.label(class="form-label") }}
+                {{ form.capacity(class="form-control") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.available_slots.label(class="form-label") }}
+                {{ form.available_slots(class="form-control") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.start_date.label(class="form-label") }}
+                {{ form.start_date(class="form-control") }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form.end_date.label(class="form-label") }}
+                {{ form.end_date(class="form-control") }}
+            </div>
+
+            <div class="col-12">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="4") }}
+            </div>
+
         </div>
 
-        <div class="mb-3">
-            {{ form.location.label(class="form-label") }}
-            {{ form.location(class="form-control") }}
-        </div>
+        <hr class="section-divider">
 
-        <div class="mb-3">
-            {{ form.difficulty.label(class="form-label") }}
-            {{ form.difficulty(class="form-select") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.duration.label(class="form-label") }}
-            {{ form.duration(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.capacity.label(class="form-label") }}
-            {{ form.capacity(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.available_slots.label(class="form-label") }}
-            {{ form.available_slots(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.start_date.label(class="form-label") }}
-            {{ form.start_date(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.end_date.label(class="form-label") }}
-            {{ form.end_date(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.description.label(class="form-label") }}
-            {{ form.description(class="form-control", rows="4") }}
-        </div>
-
-        <div class="mt-4">
-
+        <div class="d-flex gap-2">
             <button type="submit" class="btn btn-success">
-                Update Trek
+                <i class="bi bi-check-lg me-1"></i>Update Trek
             </button>
-
-            <a href="{{ url_for('admin.view_treks') }}"
-               class="btn btn-secondary">
-                Cancel
+            <a href="{{ url_for('admin.view_treks') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-x me-1"></i>Cancel
             </a>
-
         </div>
 
     </form>
-
 </div>
 
 {% endblock %}
