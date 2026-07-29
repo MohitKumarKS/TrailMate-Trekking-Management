@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% block title %} Pending Staff Requests {% endblock
+%} {% block content %}
+
+<div class="container mt-4">
+  <h2>Pending Staff Requests</h2>
+
+  <hr />
+
+  {% if staff %}
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for member in staff %}
+
+      <tr>
+        <td>{{ member.full_name }}</td>
+
+        <td>{{ member.email }}</td>
+
+        <td>{{ member.phone }}</td>
+
+        <td>
+          <a
+            href="{{ url_for('admin.approve_staff', user_id=member.id) }}"
+            class="btn btn-success btn-sm"
+          >
+            Approve
+          </a>
+
+          <a
+            href="{{ url_for('admin.reject_staff', user_id=member.id) }}"
+            class="btn btn-danger btn-sm"
+          >
+            Reject
+          </a>
+        </td>
+      </tr>
+
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+
+  <div class="alert alert-info">No pending staff requests.</div>
+
+  {% endif %}
+
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">
+    Back
+  </a>
+</div>
+
+{% endblock %}

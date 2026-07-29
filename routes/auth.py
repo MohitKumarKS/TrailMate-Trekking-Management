@@ -46,20 +46,32 @@ def register():
             email=form.email.data,
             phone=form.phone.data,
             password=hash_password(form.password.data),
-            role="user",
-            approval_status="Approved"
+            role=form.role.data,
+            approval_status=(
+                "Pending"
+                if form.role.data == "staff"
+                else "Approved"
+            )
         )
 
         db.session.add(user)
         db.session.commit()
+
         log_activity(
-    user.id,
-    "Registered as User"
-)
-        flash(
-            "Registration successful. Please login.",
-            "success"
+            user.id,
+            f"Registered as {form.role.data.capitalize()}"
         )
+
+        if form.role.data == "staff":
+            flash(
+                "Registration successful. Please wait for admin approval before logging in.",
+                "success"
+            )
+        else:
+            flash(
+                "Registration successful. Please login.",
+                "success"
+            )
 
         return redirect(url_for("auth.login"))
 
@@ -67,9 +79,6 @@ def register():
         "register.html",
         form=form
     )
-
-
-
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():

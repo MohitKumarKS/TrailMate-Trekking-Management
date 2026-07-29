@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Assigned Treks</h2>
+
+    {% if assignments %}
+
+    <table class="table table-bordered">
+
+        <thead>
+
+            <tr>
+                <th>Trek</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Available Slots</th>
+                <th>Action</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for assignment in assignments %}
+
+            <tr>
+
+                <td>{{ assignment.trek.name }}</td>
+
+                <td>{{ assignment.trek.location }}</td>
+
+                <td>{{ assignment.trek.status }}</td>
+
+                <td>{{ assignment.trek.available_slots }}</td>
+
+                <td>
+
+                    <a
+                        href="{{ url_for('staff.edit_trek', trek_id=assignment.trek.id) }}"
+                        class="btn btn-primary btn-sm">
+
+                        Update
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+        <p>No treks assigned.</p>
+
+    {% endif %}
+
+    <a
+        href="{{ url_for('staff.dashboard') }}"
+        class="btn btn-secondary">
+
+        Back
+
+    </a>
+
+</div>
+
+{% endblock %}

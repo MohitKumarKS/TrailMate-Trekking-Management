@@ -384,3 +384,70 @@ def view_activity_logs():
         "view_activity_logs.html",
         activity_logs=activity_logs
     )
+@admin_bp.route("/pending-staff")
+def pending_staff():
+
+    if "user_id" not in session:
+        flash("Please login first.", "warning")
+        return redirect(url_for("auth.login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.", "danger")
+        return redirect(url_for("auth.login"))
+
+    staff = User.query.filter_by(
+        role="staff",
+        approval_status="Pending"
+    ).all()
+
+    return render_template(
+        "pending_staff.html",
+        staff=staff
+    )
+@admin_bp.route("/approve-staff/<int:user_id>")
+def approve_staff(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session["role"] != "admin":
+        return redirect(url_for("auth.login"))
+
+    staff = User.query.get_or_404(user_id)
+
+    staff.approval_status = "Approved"
+
+    db.session.commit()
+
+    log_activity(
+        session["user_id"],
+        f"Approved staff '{staff.full_name}'"
+    )
+
+    flash(
+        "Staff approved successfully.",
+        "success"
+    )
+
+    return redirect(url_for("admin.pending_staff"))
+@admin_bp.route("/reject-staff/<int:user_id>")
+def reject_staff(user_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session["role"] != "admin":
+        return redirect(url_for("auth.login"))
+
+    staff = User.query.get_or_404(user_id)
+
+    db.session.delete(staff)
+
+    db.session.commit()
+
+    flash(
+        "Staff request rejected.",
+        "info"
+    )
+
+    return redirect(url_for("admin.pending_staff"))

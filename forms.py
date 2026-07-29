@@ -77,6 +77,13 @@ class UserRegistrationForm(FlaskForm):
             )
         ]
     )
+    role = SelectField(
+    "Register As",
+    choices=[
+        ("user", "User"),
+        ("staff", "Trek Staff")
+    ]
+)
 
     submit = SubmitField("Register")
 class StaffRegistrationForm(UserRegistrationForm):
@@ -117,6 +124,7 @@ class TrekForm(FlaskForm):
         "Available Slots",
         validators=[DataRequired()]
     )
+    
 
     start_date = DateField(
         "Start Date",
@@ -168,3 +176,20 @@ class ReviewForm(FlaskForm):
     submit = SubmitField(
         "Submit Review"
     )
+class StaffTrekUpdateForm(FlaskForm):
+
+    available_slots = IntegerField(
+        "Available Slots",
+        validators=[DataRequired()]
+    )
+
+    status = SelectField(
+        "Status",
+        choices=[
+            ("Open", "Open"),
+            ("Closed", "Closed"),
+            ("Completed", "Completed")
+        ]
+    )
+
+    submit = SubmitField("Update")

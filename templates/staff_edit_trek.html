@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}
+Update Trek
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2>Update Trek</h2>
+
+<form method="POST">
+
+{{ form.hidden_tag() }}
+
+<div class="mb-3">
+
+{{ form.available_slots.label(class="form-label") }}
+
+{{ form.available_slots(class="form-control") }}
+
+</div>
+
+<div class="mb-3">
+
+{{ form.status.label(class="form-label") }}
+
+{{ form.status(class="form-select") }}
+
+</div>
+
+{{ form.submit(class="btn btn-success") }}
+
+<a href="{{ url_for('staff.view_assigned_treks') }}"
+class="btn btn-secondary">
+
+Back
+
+</a>
+
+</form>
+
+</div>
+
+{% endblock %}
